@@ -95,9 +95,12 @@ def get_api_answer(timestamp):
     status = homework_statuses.status_code
 
     if status == HTTPStatus.OK:
-        # Проверка на то, что ответ преобразован в dict
-        # выполняется в check_response()
-        return homework_statuses.json()
+        try:
+            isinstance(homework_statuses.json(), dict)
+            return homework_statuses.json()
+        except Exception:
+            raise TypeError(TYPE_ERROR.format(key='response',
+                            type=type(homework_statuses.json())))
 
     if status == HTTPStatus.NOT_FOUND:
         raise ConnectionError(API_ERROR.format(status=status))
@@ -107,15 +110,10 @@ def get_api_answer(timestamp):
 
     if status == HTTPStatus.UNAUTHORIZED:
         raise ValueError(TOKEN_ERROR.format(status=status))
-    else:
-        raise ValueError(HOMEWORK_ERROR.format(status=status))
 
 
 def check_response(response):
     """Проверка ключей и типов данных в ответе от API."""
-    if not isinstance(response, dict):
-        raise TypeError(TYPE_ERROR.format(key='response', type=type(response)))
-
     for name in ('homeworks', 'current_date'):
         if name not in response:
             raise KeyError(KEY_ERROR.format(key=name))
@@ -123,9 +121,12 @@ def check_response(response):
     homeworks = response['homeworks']
     current_date = response['current_date']
 
-    for i, j in ((homeworks, list), (current_date, int)):
-        if not isinstance(i, j):
-            raise TypeError(TYPE_ERROR.format(key=i, type=type(i)))
+    if not isinstance(homeworks, list):
+        raise TypeError(TYPE_ERROR.format(key=homeworks, type=type(homeworks)))
+
+    if not isinstance(current_date, int):
+        raise TypeError(TYPE_ERROR.format(key=current_date,
+                                          type=type(current_date)))
 
     if not homeworks:
         converted_date = datetime.fromtimestamp(current_date)
