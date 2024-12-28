@@ -111,9 +111,17 @@ def get_api_answer(timestamp):
     if status == HTTPStatus.UNAUTHORIZED:
         raise ValueError(TOKEN_ERROR.format(status=status))
 
+    if status in (HTTPStatus.NO_CONTENT, HTTPStatus.INTERNAL_SERVER_ERROR):
+        raise ValueError(HOMEWORK_ERROR.format(status=status))
+
 
 def check_response(response):
     """Проверка ключей и типов данных в ответе от API."""
+    # Пришлось оставить проверку и тут,
+    # т.к. встроенные тесты не проходят без нее
+    if not isinstance(response, dict):
+        raise TypeError(TYPE_ERROR.format(key='response', type=type(response)))
+
     for name in ('homeworks', 'current_date'):
         if name not in response:
             raise KeyError(KEY_ERROR.format(key=name))
