@@ -18,7 +18,7 @@ TELEGRAM_TOKEN = os.getenv('TELEGRAM_TOKEN')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID')
 
 RETRY_PERIOD = 600
-ENDPOINT = 'https://practicum.yandex.ru/api/user_api/homework_statuses/'
+ENDPOINT = os.getenv('ENDPOINT')
 HEADERS = {'Authorization': f'OAuth {PRACTICUM_TOKEN}'}
 
 
@@ -81,7 +81,8 @@ def send_message(bot, message):
 
 
 def get_api_answer(timestamp):
-    """Проверка статуса ответа от API Практикум.Домашка."""
+    """Проверка статуса ответа от API."""
+    # Настроен для обработки ответа от Практикум.Домашка.
     payload = {'from_date': timestamp}
 
     try:
@@ -117,8 +118,6 @@ def get_api_answer(timestamp):
 
 def check_response(response):
     """Проверка ключей и типов данных в ответе от API."""
-    # Пришлось оставить проверку и тут,
-    # т.к. встроенные тесты не проходят без нее
     if not isinstance(response, dict):
         raise TypeError(TYPE_ERROR.format(key='response', type=type(response)))
 
