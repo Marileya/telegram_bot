@@ -45,5 +45,5 @@ pip install -r requirements.txt
 5. Далее запускаем уже скрипт
 
 ```bash
-pythom homework.py
+python homework.py
 ```
